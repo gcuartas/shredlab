@@ -4,16 +4,15 @@ const LOOKAHEAD_MS = 25 // Cada cuántos milisegundos revisamos el reloj
 const SCHEDULE_AHEAD_TIME_S = 0.1 // Cuántos segundos antes agendamos el sonido
 
 export class MetronomeEngine {
-  constructor({ bpm = 120, beatsPerBar = 4, volume = 0.7, onBeat = () => {} } = {}) {
-    // Configuración del usuario
+constructor({ bpm = 120, beatsPerBar = 4, subdivision = 1, volume = 0.7, onBeat = () => {} } = {}) {
     this.bpm = bpm
     this.beatsPerBar = beatsPerBar
+    this.subdivision = subdivision
     this.volume = volume
     this.onBeat = onBeat
 
-    // Estado interno del motor
     this.isRunning = false
-    this.currentBeat = 0
+    this.currentBeat = 0 
     this.nextNoteTime = 0
     this.timerId = null
   }
@@ -31,25 +30,35 @@ export class MetronomeEngine {
     }
   }
 
+  setSubdivision(subdivision) {
+    this.subdivision = subdivision
+    this.currentBeat = 0
+  }
+
   setVolume(volume) {
     this.volume = Math.min(1, Math.max(0, Number(volume)))
   }
 
 
   // Método para fabricar el sonido del metrónomo y notificar a la UI cuando se reproduce el sonido
-  scheduleClick(beatIndex, time) {
+  scheduleClick(stepIndex, time) {
     const ctx = getAudioContext()
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
 
-    // Beat 0 (downbeat) sounds higher and louder
-    const isAccent = beatIndex === 0
-    osc.frequency.value = isAccent ? 1000 : 750
-    osc.type = 'triangle'
+    const isDownbeat = stepIndex === 0
+    const isMainBeat = stepIndex % this.subdivision === 0
 
-    const peakGain = isAccent ? this.volume : this.volume * 0.65
+    osc.frequency.value = isDownbeat ? 1050 : isMainBeat ? 750 : 520
+    osc.type = isMainBeat ? 'triangle' : 'sine'
+
+    const peakGain = isDownbeat
+      ? this.volume
+      : isMainBeat
+      ? this.volume * 0.65
+      : this.volume * 0.3
     gain.gain.setValueAtTime(peakGain, time)
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05)
+    gain.gain.exponentialRampToValueAtTime(0.001, time + (isMainBeat ? 0.05 : 0.03))
 
     osc.connect(gain)
     gain.connect(ctx.destination)
@@ -58,19 +67,23 @@ export class MetronomeEngine {
     osc.stop(time + 0.06)
 
     // Programar el callback para notificar a la UI que se ha reproducido el sonido
-    const delayMs = Math.max(0, (time - ctx.currentTime) * 1000)
-    window.setTimeout(() => {
-      if (this.isRunning) {
-        this.onBeat(beatIndex)
-      }
-    }, delayMs)
+    if (isMainBeat) {
+          const beatNumber = Math.floor(stepIndex / this.subdivision)
+          const delayMs = Math.max(0, (time - ctx.currentTime) * 1000)
+          window.setTimeout(() => {
+            if (this.isRunning) {
+              this.onBeat(beatNumber)
+            }
+          }, delayMs)
+    }
   }
 
   // Método para calcular el tiempo del siguiente beat y actualizar el índice del beat actual
   nextBeat() {
     const secondsPerBeat = 60.0 / this.bpm
-    this.nextNoteTime += secondsPerBeat
-    this.currentBeat = (this.currentBeat + 1) % this.beatsPerBar
+    this.nextNoteTime += secondsPerBeat / this.subdivision
+    const totalSteps = this.beatsPerBar * this.subdivision
+    this.currentBeat = (this.currentBeat + 1) % totalSteps
   }
 
   // Método que revisa el reloj y agenda los sonidos del metrónomo
