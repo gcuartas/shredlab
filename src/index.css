@@ -60,3 +60,15 @@ input[type="range"].studio-fader::-moz-range-thumb {
   border-radius: 2px;
   cursor: grab;
 }
+
+button,
+button:focus,
+button:active {
+  outline: none;
+  box-shadow: none;
+}
+
+button:focus-visible {
+  outline: 1px solid #e5484d;
+  outline-offset: 2px;
+}
