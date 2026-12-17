@@ -1,18 +1,48 @@
 # ShredLab
 
-An interactive web assistant for guitarists that integrates a **high-precision metronome**, a **real-time chromatic tuner**, and an **interactive fretboard explorer** into a single, ad-free app processed 100% in the browser.
+A minimal, hardware-inspired web toolkit for guitarists built with **React**, **Tailwind CSS**, and the **Web Audio API**.
 
-**Status:** In development (`Sprint 0: Architecture & Foundation`)
+## Features
+
+- **Metronome** *(completed)*
+  - Drift-free Web Audio API lookahead scheduler (`25ms` interval / `0.1s` lookahead window)
+  - Shared `AudioContext` singleton for consistent audio handling across tools
+  - Editable BPM (`40–240`) with `±1` / `±5` steppers and dynamic musical tempo markings (*Largo*–*Prestissimo*)
+  - Tap Tempo averaging the last 5 intervals (auto-resets after `2000ms`)
+  - Time signatures (`2/4`, `3/4`, `4/4`, `6/4`) and subdivisions (`1/4`, `1/8`, triplets `3`, `1/16`)
+  - Distinct synthesized click levels for downbeat, main beats, and subdivisions
+  - Custom flat studio fader for output level and functional beat LED indicators
+- **Chromatic Tuner** *(in progress)*
+  - Real-time pitch detection via `AnalyserNode` and autocorrelation
+- **Fretboard** *(planned)*
+
+## Architecture
+
+Each tool follows a three-layer separation:
+
+```text
+src/
+├── audio/        # Pure Web Audio API engines & shared AudioContext singleton
+├── hooks/        # React hooks bridging audio engines and UI state
+└── components/   # Stateless, presentational UI components
+```
 
 ## Tech Stack
-- **Frontend:** React + JavaScript + Vite
-- **Styling:** Tailwind CSS
-- **Real-time Audio:** Web Audio API (`AudioContext`, `getUserMedia`)
-- **Methodology:** Solo-Scrum + GitFlow (`main`, `develop`, `feature/*`, `release/*`, `fix/*`)
-## Planned Modules (MVP)
-1. **Precision Metronome:** BPM (40–240), time signatures (2/4, 3/4, 4/4, 6/8), accented downbeat, and **Tap Tempo**.
-2. **Chromatic Tuner:** Real-time pitch detection via microphone, closest note display, and *cents* deviation indicator.
-3. **Fretboard Explorer:** Interactive 6-string × 12-fret neck with scale/chord filters and click-to-play audio.
 
-## Documentation
-- [Vision, Requirements & Architecture (Sprint 0)](docs/sprint-0-vision-and-architecture.md)
+- **React** (Vite)
+- **Tailwind CSS**
+- **Web Audio API**
+- **Plus Jakarta Sans** (`tabular-nums` for numeric readouts)
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+## Git Workflow
+
+- `main`: stable releases
+- `develop`: integration branch
+- `feat/*`: individual modules (`feat/metronome`, `feat/tuner`, etc.)
