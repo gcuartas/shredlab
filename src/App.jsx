@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Metronome from './components/metronome/Metronome'
+import Tuner from './components/tuner/Tuner'
 
 const TABS = [
   { id: 'metronome', label: 'Metronome' },
@@ -50,8 +51,7 @@ export default function App() {
 
         {activeTab === 'tuner' && (
           <section className=" text-center">
-            <h2 className="text-2xl font-semibold mb-2">Chromatic Tuner</h2>
-            <p className="text-zinc-400">Sprint 2 module — real-time pitch detection.</p>
+            {activeTab === 'tuner' && <Tuner />}
           </section>
         )}
 

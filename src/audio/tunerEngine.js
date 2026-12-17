@@ -15,7 +15,7 @@ function frequencyToNote(frequency) {
   // Frecuencia exacta de la nota más cercana
   const targetFreq = 440 * Math.pow(2, (midiNote - 69) / 12)
   // Cents: qué tan arriba (+) o abajo (-) está respecto a la nota exacta (-50 a +50)
-  const cents = Math.floor(1200 * Math.log2(frequency / targetFreq))
+  const cents = Math.round(1200 * Math.log2(frequency / targetFreq))
 
   return { note: noteName, octave, frequency, cents }
 }
@@ -35,7 +35,7 @@ function autoCorrelate(buffer, sampleRate) {
     rms += buffer[i] * buffer[i]
   }
   rms = Math.sqrt(rms / size)
-  if (rms < 0.01) return -1
+  if (rms < 0.008) return -1
 
   // Recortamos los bordes donde la señal casi no tiene energía
   let r1 = 0
@@ -100,13 +100,14 @@ export class TunerEngine {
     this.analyser = null
     this.buffer = null
     this.rafId = null
+    this.recentFreqs = []
+    this.outlierCount = 0
   }
 
   async start() {
     if (this.isListening) return
 
     const ctx = getAudioContext()
-    // Pedimos acceso al micrófono sin filtros de voz (para no alterar el tono de la guitarra)
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: false,
@@ -119,6 +120,7 @@ export class TunerEngine {
     this.analyser = ctx.createAnalyser()
     this.analyser.fftSize = 2048
     this.buffer = new Float32Array(this.analyser.fftSize)
+    this.recentFreqs = []
 
     this.source.connect(this.analyser)
     this.isListening = true
@@ -132,8 +134,30 @@ export class TunerEngine {
     const ctx = getAudioContext()
     const frequency = autoCorrelate(this.buffer, ctx.sampleRate)
 
-    if (frequency !== -1 && frequency > 50 && frequency < 1200) {
-      this.onPitch(frequencyToNote(frequency))
+   if (frequency !== -1 && frequency > 60 && frequency < 1200) {
+      const lastFreq = this.recentFreqs[this.recentFreqs.length - 1]
+
+      // Si el salto es grande (>5%), exigimos 3 lecturas seguidas para ignorar glitches de 1 frame
+      if (lastFreq && Math.abs(frequency - lastFreq) / lastFreq > 0.05) {
+        this.outlierCount += 1
+        if (this.outlierCount < 3) {
+          this.rafId = window.requestAnimationFrame(() => this.update())
+          return
+        }
+        this.recentFreqs = []
+        this.outlierCount = 0
+      } else {
+        this.outlierCount = 0
+      }
+
+      this.recentFreqs.push(frequency)
+      if (this.recentFreqs.length > 5) {
+        this.recentFreqs.shift()
+      }
+
+      const avgFreq =
+        this.recentFreqs.reduce((sum, f) => sum + f, 0) / this.recentFreqs.length
+      this.onPitch(frequencyToNote(avgFreq))
     }
 
     this.rafId = window.requestAnimationFrame(() => this.update())
@@ -141,6 +165,7 @@ export class TunerEngine {
 
   stop() {
     this.isListening = false
+    this.recentFreqs = []
 
     if (this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId)
