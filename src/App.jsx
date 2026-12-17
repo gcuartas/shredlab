@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Metronome from './components/metronome/Metronome'
 import Tuner from './components/tuner/Tuner'
+import Fretboard from './components/fretboard/Fretboard'
 
 const TABS = [
   { id: 'metronome', label: 'Metronome' },
@@ -12,7 +13,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('metronome')
 
   return (
-    <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-[1120px] mx-auto px-6 box-border" >
       {/* Header */}
       <header className="border-b border-[#2e1820] bg-[#0e090b]">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -30,8 +31,8 @@ export default function App() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-[#b31b2c] text-white'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-[#1f1f23] border border-[#e5484d] text-white'
+                    : 'bg-transparent border border-transparent text-[#7d7d85] hover:text-zinc-300'
                 }`}
               >
                 {tab.label}
@@ -57,8 +58,7 @@ export default function App() {
 
         {activeTab === 'fretboard' && (
           <section className=" text-center">
-            <h2 className="text-2xl font-semibold mb-2">Fretboard Explorer</h2>
-            <p className="text-zinc-400">Sprint 3 module — interactive scales & chords.</p>
+            {activeTab === 'fretboard' && <Fretboard />}
           </section>
         )}
       </main>
