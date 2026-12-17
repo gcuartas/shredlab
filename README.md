@@ -2,9 +2,9 @@
 
 A minimal, hardware-inspired web toolkit for guitarists built with **React**, **Tailwind CSS**, and the **Web Audio API**.
 
-## Features
+## Features (v1.0.0)
 
-- **Metronome** *(completed)*
+- **Metronome**
   - Drift-free Web Audio API lookahead scheduler (`25ms` interval / `0.1s` lookahead window)
   - Shared `AudioContext` singleton for consistent audio handling across tools
   - Editable BPM (`40–240`) with `±1` / `±5` steppers and dynamic musical tempo markings (*Largo*–*Prestissimo*)
@@ -12,14 +12,17 @@ A minimal, hardware-inspired web toolkit for guitarists built with **React**, **
   - Time signatures (`2/4`, `3/4`, `4/4`, `6/4`) and subdivisions (`1/4`, `1/8`, triplets `3`, `1/16`)
   - Distinct synthesized click levels for downbeat, main beats, and subdivisions
   - Custom flat studio fader for output level and functional beat LED indicators
-- **Chromatic Tuner** *(completed)*
+- **Chromatic Tuner**
   - Real-time monophonic pitch detection via `AnalyserNode` (`2048`-sample buffer) and autocorrelation with parabolic interpolation
   - 5-frame moving average with a 3-frame outlier debounce to prevent glitch jumps
   - Voice processing disabled (`echoCancellation`, `autoGainControl`, `noiseSuppression`) to preserve guitar sustain
   - Center-zero bar meter with a visible `±5 cents` in-tune threshold band, dynamic red fill progression, and `← Tune up` / `Tune down →` hints
   - Clean idle state, fixed-height layout, and automatic microphone cleanup on unmount/tab switch
-- **Fretboard** *(in progress)*
-  - Interactive guitar fretboard visualizer (notes, scales, and positions)
+- **Fretboard**
+  - Interactive horizontal fretboard visualizer (`Open` through `12`, `15`, or `24` frets) in standard tuning (`E A D G B E`)
+  - 4 core guitar scales (*Minor Pentatonic*, *Major Pentatonic*, *Natural Minor*, *Major*) with root-only `#e5484d` accent and outlined scale tones
+  - Automatic suggested chord progressions based on the selected root note and scale
+  - Progressive string thicknesses, nut indicator, and classic fret inlay markers
 
 ## Architecture
 
@@ -28,8 +31,9 @@ Each tool follows a three-layer separation:
 ```text
 src/
 ├── audio/        # Pure Web Audio API engines & shared AudioContext singleton
-├── hooks/        # React hooks bridging audio engines and UI state
-└── components/   # Stateless, presentational UI components
+├── data/         # Music theory constants, scale formulas, and chord mappings
+├── hooks/        # React hooks bridging audio/data layers and UI state
+└── components/   # Presentational UI components
 ```
 
 ## Tech Stack
@@ -48,6 +52,7 @@ npm run dev
 
 ## Git Workflow
 
-- `main`: stable releases
+- `main`: stable releases (tagged `v1.0.0`, etc.)
 - `develop`: integration branch
 - `feature/*`: individual modules (`feature/metronome`, `feature/tuner`, `feature/fretboard`)
+- `release/*`: release preparation branches (`release/1.0.0`)
