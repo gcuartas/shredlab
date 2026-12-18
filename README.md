@@ -54,5 +54,14 @@ npm run dev
 
 - `main`: stable releases (tagged `v1.0.0`, etc.)
 - `develop`: integration branch
-- `feature/*`: individual modules (`feature/metronome`, `feature/tuner`, `feature/fretboard`)
+- `feat/*`: individual modules (`feat/metronome`, `feat/tuner`, `feat/fretboard`)
 - `release/*`: release preparation branches (`release/1.0.0`)
+
+## Live Demo
+[https://shredlab.vercel.app](https://tu-url.vercel.app)
+
+## Features (v1.1.0)
+- **Precision Metronome** with Web Audio scheduling, tap tempo, subdivisions, and `Space` key shortcut.
+- **Chromatic Tuner** using real-time microphone input (`getUserMedia`) and `Space` key toggle.
+- **Interactive Fretboard** with scale visualization, suggested chords, and synthesized Web Audio note playback on click/tap.
+- **Responsive UI** optimized for desktop and mobile viewports.
