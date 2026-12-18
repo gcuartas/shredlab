@@ -1,13 +1,19 @@
 import { getScaleNotes, getSuggestedChords } from '../data/musicTheory'
-import { useState, useRef, useCallback, useMemo } from 'react'
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
 import { playFretNote } from '../audio/fretboardAudio'
 
 export function useFretboard() {
   const [root, setRoot] = useState('A') // A por defecto
   const [scale, setScale] = useState('minorPentatonic') // Minor Pentatonic por defecto
-  const [fretCount, setFretCount] = useState(15) 
+  const [fretCount, setFretCount] = useState(15)
   const [activeCell, setActiveCell] = useState(null)
   const timeoutRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
 
   const scaleNotes = useMemo(() => getScaleNotes(root, scale), [root, scale])
 
@@ -20,10 +26,10 @@ export function useFretboard() {
   const isRoot = (note) => note === root
 
   const handlePlayNote = useCallback((stringNumber, fret) => {
-  playFretNote(stringNumber, fret)
-  setActiveCell(`${stringNumber}-${fret}`)
+    playFretNote(stringNumber, fret)
+    setActiveCell(`${stringNumber}-${fret}`)
 
-  if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    if (timeoutRef.current) clearTimeout(timeoutRef.current)
     timeoutRef.current = setTimeout(() => {
       setActiveCell(null)
     }, 220)

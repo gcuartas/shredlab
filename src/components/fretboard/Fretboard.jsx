@@ -27,7 +27,7 @@ export default function Fretboard() {
   const frets = Array.from({ length: fretCount + 1 }, (_, i) => i)
 
   return (
-    <section className="w-full max-w-[1120px] mx-auto bg-[#0c0c0d] border border-[#242427] rounded-[4px] p-6 sm:p-8 flex flex-col gap-6 box-border">
+    <section className="w-full max-w-280 mx-auto bg-[#0c0c0d] border border-[#242427] rounded-sm p-6 sm:p-8 flex flex-col gap-6 box-border">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#1c1c1f] pb-4">
         <div className="flex flex-col items-start gap-1">
@@ -46,7 +46,7 @@ export default function Fretboard() {
               value={root}
               onChange={(e) => setRoot(e.target.value)}
               aria-label="Root note"
-              className="h-10 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-[4px] text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e5484d]"
+              className="h-10 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-sm text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-[#e5484d]"
             >
               {NOTES.map((note) => (
                 <option key={note} value={note}>
@@ -74,7 +74,7 @@ export default function Fretboard() {
               value={scale}
               onChange={(e) => setScale(e.target.value)}
               aria-label="Scale"
-              className="h-10 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-[4px] text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e5484d]"
+              className="h-10 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-sm text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-[#e5484d]"
             >
               {Object.entries(SCALES).map(([key, item]) => (
                 <option key={key} value={key}>
@@ -97,7 +97,7 @@ export default function Fretboard() {
             </svg>
           </div>
 
-          <div className="flex items-center h-10 bg-[#0c0c0d] border border-[#242427] rounded-[4px] p-0.5 gap-0.5">
+          <div className="flex items-center h-10 bg-[#0c0c0d] border border-[#242427] rounded-sm p-0.5 gap-0.5">
             {FRET_OPTIONS.map((count) => {
               const active = fretCount === count
               return (
@@ -120,14 +120,14 @@ export default function Fretboard() {
 
       {/* Horizontal Fretboard */}
       <div className="overflow-x-auto pb-2">
-        <div className="min-w-[780px] bg-[#08080a] border border-[#242427] rounded-[4px] p-4 flex flex-col gap-1">
+        <div className="min-w-195 bg-[#08080a] border border-[#242427] rounded-sm p-4 flex flex-col gap-1">
           {/* Fret numbers row */}
           <div className="flex items-center mb-1">
             {frets.map((fret) => (
               <div
                 key={fret}
                 className={`flex-1 text-center text-[10px] font-medium tabular-nums text-[#52525b] ${
-                  fret === 0 ? 'min-w-[40px] max-w-[40px]' : ''
+                  fret === 0 ? 'min-w-10 max-w-10' : ''
                 }`}
               >
                 {fret === 0 ? 'Open' : fret}
@@ -135,7 +135,7 @@ export default function Fretboard() {
             ))}
           </div>
 
-{/* Strings */}
+          {/* Strings */}
           <div className="flex flex-col">
             {STANDARD_TUNING.map(({ string, note: openNote }) => (
               <div key={string} className="flex items-center h-9 relative">
@@ -150,7 +150,7 @@ export default function Fretboard() {
                       key={fret}
                       className={`relative flex-1 h-full flex items-center justify-center ${
                         fret === 0
-                          ? 'min-w-[40px] max-w-[40px] border-r-2 border-[#3f3f46]'
+                          ? 'min-w-10 max-w-10 border-r-2 border-[#3f3f46]'
                           : 'border-r border-[#1c1c1f]'
                       }`}
                     >
@@ -197,7 +197,7 @@ export default function Fretboard() {
                 <div
                   key={fret}
                   className={`flex-1 flex items-center justify-center gap-1 ${
-                    fret === 0 ? 'min-w-[40px] max-w-[40px]' : ''
+                    fret === 0 ? 'min-w-10 max-w-10' : ''
                   }`}
                 >
                   {isMarker && (
@@ -225,7 +225,7 @@ export default function Fretboard() {
             {suggestedChords.map((chord) => (
               <span
                 key={chord}
-                className="px-2.5 py-1 bg-[#08080a] border border-[#242427] rounded-[4px] text-xs font-medium text-zinc-200 tabular-nums"
+                className="px-2.5 py-1 bg-[#08080a] border border-[#242427] rounded-sm text-xs font-medium text-zinc-200 tabular-nums"
               >
                 {chord}
               </span>
