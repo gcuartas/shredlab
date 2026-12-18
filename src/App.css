@@ -182,3 +182,7 @@
     border-right-color: var(--border);
   }
 }
+
+.headerLab {
+  color: #e5484d;
+}

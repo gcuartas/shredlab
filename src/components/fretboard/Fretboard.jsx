@@ -20,6 +20,8 @@ export default function Fretboard() {
     suggestedChords,
     isInScale,
     isRoot,
+    activeCell,
+    handlePlayNote,
   } = useFretboard()
 
   const frets = Array.from({ length: fretCount + 1 }, (_, i) => i)
@@ -133,7 +135,7 @@ export default function Fretboard() {
             ))}
           </div>
 
-          {/* Strings */}
+{/* Strings */}
           <div className="flex flex-col">
             {STANDARD_TUNING.map(({ string, note: openNote }) => (
               <div key={string} className="flex items-center h-9 relative">
@@ -141,6 +143,7 @@ export default function Fretboard() {
                   const note = getNoteAt(openNote, fret)
                   const active = isInScale(note)
                   const rootNote = isRoot(note)
+                  const isActive = activeCell === `${string}-${fret}`
 
                   return (
                     <div
@@ -161,15 +164,21 @@ export default function Fretboard() {
 
                       {/* Note dot (filled red for root, outlined for scale tones) */}
                       {active && (
-                        <span
-                          className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold tabular-nums border ${
+                        <button
+                          type="button"
+                          onClick={() => handlePlayNote(string, fret)}
+                          className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold tabular-nums border cursor-pointer select-none transition-transform duration-150 ${
+                            isActive
+                              ? 'scale-110 ring-2 ring-[#e5484d]/70'
+                              : 'hover:scale-105'
+                          } ${
                             rootNote
                               ? 'bg-[#e5484d] border-[#e5484d] text-white'
                               : 'bg-[#08080a] border-[#3a3a42] text-[#b5b5bd]'
                           }`}
                         >
                           {note}
-                        </span>
+                        </button>
                       )}
                     </div>
                   )
