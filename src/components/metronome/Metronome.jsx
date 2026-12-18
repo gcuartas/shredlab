@@ -56,7 +56,7 @@ export default function Metronome() {
   }
 
  return (
-    <section className="bg-[#0c0c0d] border border-[#242427] rounded-[4px] p-6 sm:p-8 flex flex-col gap-6">
+    <section className="bg-[#0c0c0d] border border-[#242427] rounded-[sm] p-6 sm:p-8 flex flex-col gap-6">
       {/* Header + Functional Beat LEDs */}
       <div className="flex items-center justify-between border-b border-[#1c1c1f] pb-4">
         <div className="flex flex-col items-start gap-1">
@@ -91,18 +91,18 @@ export default function Metronome() {
 
       {/* Transport Row: Readout dominates, TAP is secondary */}
       <div className="grid grid-cols-1 md:grid-cols-[1fr_160px] gap-4">
-        <div className="bg-[#08080a] border border-[#242427] rounded-[4px] p-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+        <div className="bg-[#08080a] border border-[#242427] rounded-sm p-3 sm:p-6 flex items-center justify-between gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={() => setBpm(bpm - 5)}
-              className="h-11 w-11 rounded-[4px] bg-[#111113] border border-[#242427] text-zinc-400 text-sm font-medium hover:text-zinc-100 hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-sm bg-[#111113] border border-[#242427] text-zinc-400 text-xs sm:text-sm font-medium hover:text-zinc-100 hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
               aria-label="Decrease BPM by 5"
             >
               −5
             </button>
             <button
               onClick={() => setBpm(bpm - 1)}
-              className="h-11 w-11 rounded-[4px] bg-[#111113] border border-[#242427] text-zinc-100 text-base font-medium hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-sm bg-[#111113] border border-[#242427] text-zinc-100 text-sm sm:text-base font-medium hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
               aria-label="Decrease BPM by 1"
             >
               −
@@ -126,24 +126,24 @@ export default function Metronome() {
                 }
               }}
               aria-label="BPM value"
-              className="w-32 sm:w-40 bg-transparent text-center text-6xl sm:text-7xl font-semibold tracking-tight tabular-nums text-white leading-none outline-none border-b border-transparent focus:border-[#e5484d] transition-colors"
+              className="w-24 sm:w-40 bg-transparent text-center text-5xl sm:text-7xl font-semibold tracking-tight tabular-nums text-white leading-none outline-none border-b border-transparent focus:border-[#e5484d] transition-colors"
             />
             <span className="text-[11px] font-medium text-[#7d7d85] mt-1.5">
               BPM
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={() => setBpm(bpm + 1)}
-              className="h-11 w-11 rounded-[4px] bg-[#111113] border border-[#242427] text-zinc-100 text-base font-medium hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-sm bg-[#111113] border border-[#242427] text-zinc-100 text-sm sm:text-base font-medium hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
               aria-label="Increase BPM by 1"
             >
               +
             </button>
             <button
               onClick={() => setBpm(bpm + 5)}
-              className="h-11 w-11 rounded-[4px] bg-[#111113] border border-[#242427] text-zinc-400 text-sm font-medium hover:text-zinc-100 hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-11 sm:w-11 rounded-sm bg-[#111113] border border-[#242427] text-zinc-400 text-xs sm:text-sm font-medium hover:text-zinc-100 hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors cursor-pointer"
               aria-label="Increase BPM by 5"
             >
               +5
@@ -153,7 +153,7 @@ export default function Metronome() {
 
         <button
           onClick={tapTempo}
-          className="min-h-[88px] md:min-h-[120px] rounded-[4px] bg-[#111113] border border-[#242427] hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+          className="min-h-22 md:min-h-30 rounded-sm bg-[#111113] border border-[#242427] hover:border-[#3f3f46] active:bg-[#1a1a1e] transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer"
         >
           <span className="text-sm font-semibold tracking-[0.06em] text-zinc-100">
             TAP
@@ -175,7 +175,7 @@ export default function Metronome() {
               <button
                 key={beats}
                 onClick={() => setBeatsPerBar(beats)}
-                className={`h-10 rounded-[4px] text-xs font-medium border transition-colors cursor-pointer ${
+                className={`h-10 rounded-sm text-xs font-medium border transition-colors cursor-pointer ${
                   beatsPerBar === beats
                     ? 'bg-[#1f1f23] text-white border-[#e5484d]'
                     : 'bg-transparent text-[#7d7d85] border-[#242427] hover:text-zinc-200 hover:border-[#3f3f46]'
@@ -196,7 +196,7 @@ export default function Metronome() {
               <button
                 key={sub.value}
                 onClick={() => setSubdivision(sub.value)}
-                className={`h-10 rounded-[4px] text-xs font-medium border transition-colors cursor-pointer ${
+                className={`h-10 rounded-sm text-xs font-medium border transition-colors cursor-pointer ${
                   subdivision === sub.value
                     ? 'bg-[#1f1f23] text-white border-[#e5484d]'
                     : 'bg-transparent text-[#7d7d85] border-[#242427] hover:text-zinc-200 hover:border-[#3f3f46]'
@@ -230,7 +230,7 @@ export default function Metronome() {
       {/* Primary CTA */}
       <button
         onClick={togglePlay}
-        className={`w-full h-14 rounded-[4px] font-semibold text-sm tracking-[0.06em] uppercase transition-colors cursor-pointer ${
+        className={`w-full h-14 rounded-sm font-semibold text-sm tracking-[0.06em] uppercase transition-colors cursor-pointer ${
           isRunning
             ? 'bg-[#1c1c1f] text-[#e5484d] border border-[#e5484d] hover:bg-[#241618]'
             : 'bg-[#e5484d] text-white border-0 hover:bg-[#d63e43] active:bg-[#c93a3f]'
