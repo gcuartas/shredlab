@@ -16,7 +16,7 @@ export default function App() {
     <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-280 mx-auto px-3 sm:px-6 box-border">
       {/* Header */}
       <header className="border-b border-[#2e1820] bg-[#0e090b]">
-        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-280 mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/favicon.svg"
@@ -47,7 +47,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-0 sm:px-4 py-6 sm:py-10">
+      <main className="flex-1 max-w-280 w-full mx-auto px-0 sm:px-4 py-6 sm:py-10">
         {activeTab === 'metronome' && (
           <section className="text-center">
             <Metronome />
