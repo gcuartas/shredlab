@@ -13,7 +13,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('metronome')
 
   return (
-    <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-[1120px] mx-auto px-3 sm:px-6 box-border">
+    <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-280 mx-auto px-3 sm:px-6 box-border">
       {/* Header */}
       <header className="border-b border-[#2e1820] bg-[#0e090b]">
         <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">

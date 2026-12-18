@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useMetronome } from '../../hooks/useMetronome'
+import { useSpaceShortcut } from '../../hooks/useKeyboardShortcut'
 
 const TIME_SIGNATURES = [2, 3, 4, 6] // 2/4, 3/4, 4/4, 6/4
 
@@ -37,6 +38,8 @@ export default function Metronome() {
     tapTempo,
   } = useMetronome()
 
+  useSpaceShortcut(togglePlay)
+
   const [bpmInput, setBpmInput] = useState(String(bpm))
 
   // Si el BPM cambia por el slider, Tap Tempo o botones +/-, actualizamos el input
@@ -56,7 +59,7 @@ export default function Metronome() {
   }
 
  return (
-    <section className="bg-[#0c0c0d] border border-[#242427] rounded-[sm] p-6 sm:p-8 flex flex-col gap-6">
+    <section className="bg-[#0c0c0d] border border-[#242427] rounded-sm p-6 sm:p-8 flex flex-col gap-6">
       {/* Header + Functional Beat LEDs */}
       <div className="flex items-center justify-between border-b border-[#1c1c1f] pb-4">
         <div className="flex flex-col items-start gap-1">
