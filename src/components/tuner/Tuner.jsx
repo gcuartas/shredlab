@@ -1,23 +1,17 @@
 import { useTuner } from '../../hooks/useTuner'
+import { useSpaceShortcut } from '../../hooks/useKeyboardShortcut'
 
 export default function Tuner() {
   const { isListening, note, octave, frequency, cents, error, toggleListen } =
     useTuner()
 
+  useSpaceShortcut(toggleListen)
   const hasSignal = isListening && frequency > 0
   const isInTune = hasSignal && Math.abs(cents) <= 5
 
   // Mapea cents (-50 a +50) a una posición porcentual (0% a 100%)
   const clampedCents = Math.max(-50, Math.min(50, cents))
   const markerPosition = hasSignal ? ((clampedCents + 50) / 100) * 100 : 50
-
-  const getIndicatorColor = () => {
-    if (!hasSignal) return 'bg-[#2e2e33]'
-    const abs = Math.abs(cents)
-    if (abs <= 5) return 'bg-[#e5484d]'   // In tune (rojo vivo)
-    if (abs <= 20) return 'bg-[#b93338]'  // Cerca (rojo medio)
-    return 'bg-[#6e2125]'                 // Lejos (vinotinto/rojo oscuro)
-  }
 
   const getTuningHint = () => {
     if (!hasSignal) return ''
@@ -26,7 +20,7 @@ export default function Tuner() {
   }
 
   return (
-    <section className="bg-[#0c0c0d] border border-[#242427] rounded-[4px] p-6 sm:p-8 flex flex-col gap-6">
+    <section className="bg-[#0c0c0d] border border-[#242427] rounded-sm p-6 sm:p-8 flex flex-col gap-6">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[#1c1c1f] pb-4">
         <div className="flex flex-col items-start gap-1">
@@ -51,7 +45,7 @@ export default function Tuner() {
       </div>
 
       {/* Main Note Readout (fixed min-height so button never jumps) */}
-      <div className="bg-[#08080a] border border-[#242427] rounded-[4px] p-8 flex flex-col items-center justify-center gap-2 min-h-[200px]">
+      <div className="bg-[#08080a] border border-[#242427] rounded-sm p-8 flex flex-col items-center justify-center gap-2 min-h-50">
         {hasSignal ? (
           <>
             <div className="flex items-baseline gap-1">
@@ -89,7 +83,7 @@ export default function Tuner() {
           <span>+50</span>
         </div>
 
-        <div className="relative h-8 bg-[#08080a] border border-[#242427] rounded-[4px] flex items-center overflow-hidden">
+        <div className="relative h-8 bg-[#08080a] border border-[#242427] rounded-sm flex items-center overflow-hidden">
           {/* In-tune threshold band (±5 cents = 10% del ancho centrado) */}
           <div
             className={`absolute left-[45%] w-[10%] h-full border-x transition-colors duration-75 ${
@@ -127,7 +121,7 @@ export default function Tuner() {
         </div>
 
         {/* Cents readout & Tune up/down hint (no dot, fixed height) */}
-        <div className="flex items-center justify-center gap-4 mt-2 min-h-[24px]">
+        <div className="flex items-center justify-center gap-4 mt-2 min-h-6">
           {hasSignal && (
             <>
               <span
@@ -151,7 +145,7 @@ export default function Tuner() {
 
       {/* Error message (if mic permission denied) */}
       {error && (
-        <p className="text-xs text-[#e5484d] bg-[#1a0f12] border border-[#4a1e24] rounded-[4px] px-3 py-2">
+        <p className="text-xs text-[#e5484d] bg-[#1a0f12] border border-[#4a1e24] rounded-sm px-3 py-2">
           {error}
         </p>
       )}
@@ -159,7 +153,7 @@ export default function Tuner() {
      {/* Primary CTA */}
       <button
         onClick={toggleListen}
-        className={`w-full h-14 rounded-[4px] font-semibold text-sm tracking-[0.06em] uppercase transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e5484d] focus-visible:outline-offset-2 ${
+        className={`w-full h-14 rounded-sm font-semibold text-sm tracking-[0.06em] uppercase transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline focus-visible:outline-[#e5484d] focus-visible:outline-offset-2 ${
           isListening
             ? 'bg-[#1f1f23] border border-[#3a3a42] text-zinc-200 hover:bg-[#27272c]'
             : 'bg-[#e5484d] border border-transparent text-white hover:bg-[#d63e43] active:bg-[#c93a3f]'
