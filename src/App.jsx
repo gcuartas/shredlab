@@ -18,10 +18,14 @@ export default function App() {
       <header className="border-b border-[#2e1820] bg-[#0e090b]">
         <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-500" />
-            <h1 className="text-xl font-extrabold tracking-tight text-zinc-100">
-              Shred<span className="text-zinc-400 font-semibold">Lab</span>
-            </h1>
+            <img
+              src="/favicon.svg"
+              alt="ShredLab logo"
+              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10 scale-125"
+            />
+          <h1 className="text-xl font-extrabold tracking-tight text-zinc-100">
+            Shred<span className="text-[#f06065] font-extrabold">Lab</span>
+          </h1>
           </div>
 
           <nav className="flex w-full sm:w-auto gap-1 bg-[#080506] p-1 rounded-sm border border-[#2e1820]">
