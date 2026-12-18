@@ -8,8 +8,9 @@ const INITIAL_PITCH = {
   cents: 0,
 }
 
-export function useTuner() {
 
+
+export function useTuner() {
     const [isListening, setIsListening] = useState(false)
     const [pitch, setPitch] = useState(INITIAL_PITCH)
     const [error, setError] = useState(null)
@@ -39,6 +40,10 @@ export function useTuner() {
       setIsListening(false)
     }
   }
+
+  useEffect(() => {
+  return () => engineRef.current?.stop()
+  }, [])
 
   return {
     isListening,
