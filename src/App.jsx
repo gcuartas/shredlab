@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Metronome from './components/metronome/Metronome'
 import Tuner from './components/tuner/Tuner'
 import Fretboard from './components/fretboard/Fretboard'
+import pkg from '../package.json'
 
 const TABS = [
   { id: 'metronome', label: 'Metronome' },
@@ -21,27 +22,36 @@ export default function App() {
             <img
               src="/favicon.svg"
               alt="ShredLab logo"
-              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10 scale-125"
+              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
             />
-          <h1 className="text-xl font-extrabold tracking-tight text-zinc-100">
-            Shred<span className="text-[#f06065] font-extrabold">Lab</span>
-          </h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-zinc-100">
+              Shred<span className="text-[#f06065] font-extrabold">Lab</span>
+            </h1>
           </div>
 
-          <nav className="flex w-full sm:w-auto gap-1 bg-[#080506] p-1 rounded-sm border border-[#2e1820]">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 sm:flex-none px-2 sm:px-4 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'bg-[#1f1f23] border border-[#e5484d] text-white'
-                    : 'bg-transparent border border-transparent text-[#7d7d85] hover:text-zinc-300'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <nav
+            aria-label="Practice tools"
+            className="flex w-full sm:w-auto gap-1 bg-[#080506] p-1 rounded-sm border border-[#2e1820]"
+          >
+            {TABS.map((tab) => {
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={`Open ${tab.label}`}
+                  className={`flex-1 sm:flex-none px-2 sm:px-4 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5484d] ${
+                    isActive
+                      ? 'bg-[#1f1f23] border border-[#e5484d] text-white'
+                      : 'bg-transparent border border-transparent text-[#7d7d85] hover:text-zinc-300'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
           </nav>
         </div>
       </header>
@@ -69,7 +79,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-800 py-4 text-center text-xs text-zinc-500">
-        ShredLab v1.1.0 · Client-side Web Audio API
+        {pkg.name} v{pkg.version} · Client-side Web Audio API
       </footer>
     </div>
   )
