@@ -1,14 +1,17 @@
 import { useState, useRef, useEffect } from 'react'
 import { MetronomeEngine } from '../audio/metronomeEngine'
+import { useLocalStorage } from './useLocalStorage'
 
 export function useMetronome() {
   // Estado visible en la interfaz
   const [isRunning, setIsRunning] = useState(false)
-  const [bpm, setBpmState] = useState(120) // 120 por defecto
-  const [beatsPerBar, setBeatsPerBarState] = useState(4)  // 4/4 por defecto
-  const [volume, setVolumeState] = useState(0.7) // 70% por defecto
   const [currentBeat, setCurrentBeat] = useState(-1) // -1 = apagado
-  const [subdivision, setSubdivisionState] = useState(1) // 1 = negra, 2 = corchea, 4 = semicorchea
+
+  // Preferencias persistidas en localStorage
+  const [bpm, setBpmState] = useLocalStorage('shredlab:metronome:bpm', 120)
+  const [beatsPerBar, setBeatsPerBarState] = useLocalStorage('shredlab:metronome:beatsPerBar', 4)
+  const [volume, setVolumeState] = useLocalStorage('shredlab:metronome:volume', 0.7)
+  const [subdivision, setSubdivisionState] = useLocalStorage('shredlab:metronome:subdivision', 1)
 
   // Guardamos el motor en un ref para no crear uno nuevo en cada render
   const engineRef = useRef(null)
@@ -16,7 +19,7 @@ export function useMetronome() {
   // Guardamos los tiempos de tap para calcular el BPM
   const tapTimesRef = useRef([])
 
-  // Creamos el motor una sola vez
+  // Creamos el motor una sola vez con los valores ya cargados de localStorage
   if (!engineRef.current) {
     engineRef.current = new MetronomeEngine({
       bpm,
@@ -46,8 +49,7 @@ export function useMetronome() {
     }
   }
 
-
-  // Setters 
+  // Setters
   const setBpm = (newBpm) => {
     const clamped = Math.min(240, Math.max(40, Number(newBpm) || 120))
     setBpmState(clamped)
@@ -70,7 +72,6 @@ export function useMetronome() {
     engineRef.current.setSubdivision(sub)
   }
 
-
   // Función para calcular el BPM a partir de taps
   const tapTempo = () => {
     const now = Date.now()
@@ -85,7 +86,6 @@ export function useMetronome() {
     // Agregamos el tap actual al final del arreglo
     taps.push(now)
 
-    // Si hay más de 5 taps, borramos el más viejo (el índice 0)
     if (taps.length > 5) {
       taps.shift()
     }
@@ -107,8 +107,6 @@ export function useMetronome() {
     }
   }
 
-
-  // Devolvemos el estado y las funciones para que la interfaz pueda usarlas
   return {
     isRunning,
     bpm,
