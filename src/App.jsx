@@ -21,7 +21,7 @@ export default function App() {
             <img
               src="/favicon.svg"
               alt="ShredLab logo"
-              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10 scale-125"
+              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
             />
           <h1 className="text-xl font-extrabold tracking-tight text-zinc-100">
             Shred<span className="text-[#f06065] font-extrabold">Lab</span>
