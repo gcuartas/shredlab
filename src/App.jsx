@@ -3,6 +3,7 @@ import Metronome from './components/metronome/Metronome'
 import Tuner from './components/tuner/Tuner'
 import Fretboard from './components/fretboard/Fretboard'
 import pkg from '../package.json'
+import { useLocalStorage } from './hooks/useLocalStorage'
 
 const TABS = [
   { id: 'metronome', label: 'Metronome' },
@@ -11,7 +12,7 @@ const TABS = [
 ]
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('metronome')
+  const [activeTab, setActiveTab] = useLocalStorage('shredlab:activeTab', 'metronome')
 
   return (
     <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-280 mx-auto px-3 sm:px-6 box-border">

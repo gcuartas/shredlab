@@ -1,11 +1,12 @@
 import { getScaleNotes, getSuggestedChords } from '../data/musicTheory'
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
 import { playFretNote } from '../audio/fretboardAudio'
+import { useLocalStorage } from './useLocalStorage'
 
 export function useFretboard() {
-  const [root, setRoot] = useState('A') // A por defecto
-  const [scale, setScale] = useState('minorPentatonic') // Minor Pentatonic por defecto
-  const [fretCount, setFretCount] = useState(15)
+  const [root, setRoot] = useLocalStorage('shredlab:fretboard:root', 'A')
+  const [scale, setScale] = useLocalStorage('shredlab:fretboard:scale', 'minorPentatonic')
+  const [fretCount, setFretCount] = useLocalStorage('shredlab:fretboard:fretCount', 15)
   const [activeCell, setActiveCell] = useState(null)
   const timeoutRef = useRef(null)
 
