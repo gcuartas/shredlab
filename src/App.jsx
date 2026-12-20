@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Metronome from './components/metronome/Metronome'
 import Tuner from './components/tuner/Tuner'
 import Fretboard from './components/fretboard/Fretboard'
+import pkg from '../package.json'
 
 const TABS = [
   { id: 'metronome', label: 'Metronome' },
@@ -78,7 +79,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-800 py-4 text-center text-xs text-zinc-500">
-        ShredLab v1.2.1 · Client-side Web Audio API
+        {pkg.name} v{pkg.version} · Client-side Web Audio API
       </footer>
     </div>
   )
