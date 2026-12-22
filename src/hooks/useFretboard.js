@@ -2,6 +2,7 @@ import { getScaleNotes, getSuggestedChords } from '../data/musicTheory'
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react'
 import { playFretNote } from '../audio/fretboardAudio'
 import { useLocalStorage } from './useLocalStorage'
+import { useTuning } from './useTuning'
 
 export function useFretboard() {
   const [root, setRoot] = useLocalStorage('shredlab:fretboard:root', 'A')
@@ -9,6 +10,14 @@ export function useFretboard() {
   const [fretCount, setFretCount] = useLocalStorage('shredlab:fretboard:fretCount', 15)
   const [activeCell, setActiveCell] = useState(null)
   const timeoutRef = useRef(null)
+
+  const {
+    presetId,
+    selectPreset,
+    customStrings,
+    updateCustomString,
+    activeTuning,
+  } = useTuning()
 
   useEffect(() => {
     return () => {
@@ -26,8 +35,8 @@ export function useFretboard() {
   const isInScale = (note) => scaleNotes.includes(note)
   const isRoot = (note) => note === root
 
-  const handlePlayNote = useCallback((stringNumber, fret) => {
-    playFretNote(stringNumber, fret)
+  const handlePlayNote = useCallback((stringNumber, fret, openNote, openOctave) => {
+    playFretNote(stringNumber, fret, openNote, openOctave)
     setActiveCell(`${stringNumber}-${fret}`)
 
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
@@ -49,5 +58,10 @@ export function useFretboard() {
     isRoot,
     activeCell,
     handlePlayNote,
+    presetId,
+    selectPreset,
+    customStrings,
+    updateCustomString,
+    activeTuning,
   }
 }

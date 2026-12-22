@@ -1,9 +1,21 @@
+import { NOTES, TUNING_PRESETS } from '../../data/musicTheory'
 import { useTuner } from '../../hooks/useTuner'
 import { useSpaceShortcut } from '../../hooks/useKeyboardShortcut'
 
 export default function Tuner() {
-  const { isListening, note, octave, frequency, cents, error, toggleListen } =
-    useTuner()
+  const {
+    isListening,
+    note,
+    octave,
+    frequency,
+    cents,
+    error,
+    toggleListen,
+    presetId,
+    selectPreset,
+    updateCustomString,
+    activeTuning,
+  } = useTuner()
 
   useSpaceShortcut(toggleListen)
   const hasSignal = isListening && frequency > 0
@@ -12,6 +24,9 @@ export default function Tuner() {
   // Mapea cents (-50 a +50) a una posición porcentual (0% a 100%)
   const clampedCents = Math.max(-50, Math.min(50, cents))
   const markerPosition = hasSignal ? ((clampedCents + 50) / 100) * 100 : 50
+
+  // De cuerda 6 (grave) a cuerda 1 (aguda)
+  const displayStrings = [...activeTuning].reverse()
 
   const getTuningHint = () => {
     if (!hasSignal) return ''
@@ -22,7 +37,7 @@ export default function Tuner() {
   return (
     <section className="bg-[#0c0c0d] border border-[#242427] rounded-sm p-6 sm:p-8 flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#1c1c1f] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#1c1c1f] pb-4">
         <div className="flex flex-col items-start gap-1">
           <h2 className="text-lg font-semibold tracking-tight text-zinc-100 leading-none">
             Tuner
@@ -32,16 +47,103 @@ export default function Tuner() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span
-            className={`h-2 w-2 rounded-full transition-colors ${
-              isListening ? 'bg-[#e5484d]' : 'bg-[#2a1a1d]'
-            }`}
-          />
-          <span className="text-[11px] font-medium text-[#7d7d85]">
-            {isListening ? 'Mic active' : 'Standby'}
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <select
+              value={presetId}
+              onChange={(e) => selectPreset(e.target.value)}
+              aria-label="Tuning preset"
+              className="h-9 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-sm text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-[#e5484d]"
+            >
+              {Object.entries(TUNING_PRESETS).map(([key, item]) => (
+                <option key={key} value={key}>
+                  {item.label}
+                </option>
+              ))}
+              <option value="custom">Custom</option>
+            </select>
+            <svg
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7d7d85]"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`h-2 w-2 rounded-full transition-colors ${
+                isListening ? 'bg-[#e5484d]' : 'bg-[#2a1a1d]'
+              }`}
+            />
+            <span className="text-[11px] font-medium text-[#7d7d85]">
+              {isListening ? 'Mic active' : 'Standby'}
+            </span>
+          </div>
         </div>
+      </div>
+
+      {/* Custom Tuning Editor (6 strings, low E6 -> high E1) */}
+      {presetId === 'custom' && (
+        <div className="grid grid-cols-6 gap-2 bg-[#08080a] border border-[#242427] rounded-sm p-3">
+          {displayStrings.map(({ string, note: strNote, octave: strOctave }) => (
+            <label key={string} className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-medium text-[#7d7d85]">
+                Str {string}
+              </span>
+              <select
+                value={strNote}
+                onChange={(e) => updateCustomString(string, e.target.value, strOctave)}
+                aria-label={`String ${string} note`}
+                className="w-full h-8 px-1.5 bg-[#111113] border border-[#242427] rounded-sm text-xs font-medium text-zinc-100 text-center cursor-pointer outline-none focus:border-[#e5484d]"
+              >
+                {NOTES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {/* Target Strings Indicator (low 6 -> high 1) */}
+      <div className="grid grid-cols-6 gap-2">
+        {displayStrings.map(({ string, note: targetNote, octave: targetOctave }) => {
+          const isMatched = hasSignal && note === targetNote
+          const isStringInTune = isMatched && isInTune
+
+          return (
+            <div
+              key={string}
+              className={`h-12 rounded-sm border flex flex-col items-center justify-center transition-colors ${
+                isStringInTune
+                  ? 'bg-[#2e1820] border-[#e5484d] text-white'
+                  : isMatched
+                  ? 'bg-[#1f1f23] border-[#3f3f46] text-zinc-100'
+                  : 'bg-[#08080a] border-[#242427] text-[#7d7d85]'
+              }`}
+            >
+              <span className="text-[9px] font-medium opacity-70">
+                Str {string}
+              </span>
+              <span className="text-xs font-semibold tabular-nums leading-tight">
+                {targetNote}
+                <span className="text-[10px] font-normal opacity-75">
+                  {targetOctave}
+                </span>
+              </span>
+            </div>
+          )
+        })}
       </div>
 
       {/* Main Note Readout (fixed min-height so button never jumps) */}
@@ -150,7 +252,7 @@ export default function Tuner() {
         </p>
       )}
 
-     {/* Primary CTA */}
+      {/* Primary CTA */}
       <button
         onClick={toggleListen}
         className={`w-full h-14 rounded-sm font-semibold text-sm tracking-[0.06em] uppercase transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline focus-visible:outline-[#e5484d] focus-visible:outline-offset-2 ${
