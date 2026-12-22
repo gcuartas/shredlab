@@ -4,7 +4,7 @@ A fast, zero-ad, zero-login browser-based guitar practice toolkit built with **R
 
 **Live Demo:** [https://shredlab.vercel.app](https://shredlab.vercel.app)
 
-## Features (v1.3.0)
+## Features (v1.5.0)
 
 - **Metronome**
   - Drift-free Web Audio API lookahead scheduler (`25ms` interval / `0.1s` lookahead window)
@@ -12,22 +12,29 @@ A fast, zero-ad, zero-login browser-based guitar practice toolkit built with **R
   - Editable BPM (`40–240`) with `±1` / `±5` steppers and dynamic tempo markings (*Largo*–*Prestissimo*)
   - Tap Tempo averaging the last 5 intervals (auto-resets after `2000ms`)
   - Time signatures (`2/4`, `3/4`, `4/4`, `6/4`) and subdivisions (`1/4`, `1/8`, triplets `3`, `1/16`)
+  - **Speed Trainer:** automatically increases BPM by `+stepBpm` every `N` bars up to `targetBpm`
+  - **Gap Click:** mutes clicks for `muteBars` after `playBars` to train internal timing while keeping visual cues running
+  - **Bar Counter:** real-time bar readout with a `GAP` badge during muted bars
   - Distinct synthesized click levels for downbeat, main beats, and subdivisions
-  - Custom flat studio fader for output level, functional beat LEDs, and `Space` key toggle
+  - Custom flat studio fader for output level, functional beat LEDs, and keyboard shortcuts (`Space` play/stop, `↑`/`↓` ±1 BPM, `Shift + ↑`/`↓` ±5 BPM, `T` Tap Tempo)
 - **Chromatic Tuner**
   - Real-time monophonic pitch detection via `AnalyserNode` (`2048`-sample buffer) and autocorrelation with parabolic interpolation
   - 5-frame moving average with a 3-frame outlier debounce to prevent glitch jumps
   - Voice processing disabled (`echoCancellation`, `autoGainControl`, `noiseSuppression`) to preserve guitar sustain
+  - **10 Tuning Presets + Custom Mode:** shared with the Fretboard (`E Standard`, `Drop D`, `Eb Standard`, `Drop Db`, `D Standard`, `Drop C`, `C Standard`, `Open G`, `Open D`, `DADGAD`, and `Custom`)
+  - **Target String Indicators:** displays all 6 target strings for the active tuning with live match and in-tune (`±5 cents`) highlights
   - Center-zero bar meter with a visible `±5 cents` in-tune threshold band, dynamic fill progression, and `← Tune up` / `Tune down →` hints
   - Clean idle state, fixed-height layout, `Space` key toggle, and automatic microphone cleanup on unmount/tab switch
 - **Interactive Fretboard**
-  - Responsive horizontal neck (`Open` through `12`, `15`, or `24` frets) in standard tuning (`E A D G B E`)
-  - 4 core guitar scales (*Minor Pentatonic*, *Major Pentatonic*, *Natural Minor*, *Major*) with root accent (`#e5484d`) and outlined scale tones
+  - Responsive horizontal neck (`Open` through `12`, `15`, or `24` frets)
+  - **10 Tuning Presets + Custom Mode:** dynamically updates both fretboard notes and Web Audio playback frequencies via MIDI math (`A4 = 440 Hz`)
+  - **13 Scales & Modes:** *Minor Pentatonic*, *Major Pentatonic*, *Natural Minor (Aeolian)*, *Major (Ionian)*, *Dorian*, *Phrygian*, *Lydian*, *Mixolydian*, *Locrian*, *Minor Blues*, *Harmonic Minor*, *Melodic Minor*, and *Phrygian Dominant*
+  - Root note accent (`#e5484d`) and outlined scale tones
   - Synthesized Web Audio note playback on click/tap with timeout cleanup
   - Automatic suggested chord progressions based on the selected root note and scale
   - Progressive string thicknesses, nut indicator, and classic fret inlay markers
 - **Persistence & UX**
-  - Automatic `localStorage` persistence for active tab, metronome preferences (`bpm`, `beatsPerBar`, `volume`, `subdivision`), and fretboard preferences (`root`, `scale`, `fretCount`)
+  - Automatic `localStorage` persistence for active tab, metronome preferences (`bpm`, `beatsPerBar`, `volume`, `subdivision`, `speedTrainer`, `gapClick`), fretboard preferences (`root`, `scale`, `fretCount`), and shared tuning (`presetId`, `customStrings`)
   - Keyboard-accessible navigation (`aria-label`, `aria-current="page"`, `focus-visible` states)
   - Responsive dark-mode UI for desktop and mobile viewports
 
@@ -38,7 +45,7 @@ Each tool follows a three-layer separation:
 ```text
 src/
 ├── audio/        # Pure Web Audio API engines & shared AudioContext singleton
-├── data/         # Music theory constants, scale formulas, and chord mappings
+├── data/         # Music theory constants, scale formulas, tuning presets, and chord mappings
 ├── hooks/        # React hooks bridging audio/data layers, localStorage, and UI state
 └── components/   # Presentational UI components
 ```
@@ -62,7 +69,7 @@ Available scripts:
 - `npm run dev` — start local dev server
 - `npm run build` — build for production
 - `npm run preview` — preview production build
-- `npm run lint` — run `oxlint`
+- `npm run lint` — run `ox
 
 ## Roadmap
 

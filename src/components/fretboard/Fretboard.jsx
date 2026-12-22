@@ -1,7 +1,7 @@
 import {
   NOTES,
-  STANDARD_TUNING,
   SCALES,
+  TUNING_PRESETS,
   FRET_MARKERS,
   getNoteAt,
 } from '../../data/musicTheory'
@@ -22,9 +22,21 @@ export default function Fretboard() {
     isRoot,
     activeCell,
     handlePlayNote,
+    presetId,
+    selectPreset,
+    updateCustomString,
+    activeTuning,
   } = useFretboard()
 
   const frets = Array.from({ length: fretCount + 1 }, (_, i) => i)
+  const tuningLabel =
+    presetId === 'custom'
+      ? 'Custom tuning'
+      : TUNING_PRESETS[presetId]?.label ?? 'Standard tuning'
+  const tuningNotesText = [...activeTuning]
+    .reverse()
+    .map((s) => s.note)
+    .join(' ')
 
   return (
     <section className="w-full max-w-280 mx-auto bg-[#0c0c0d] border border-[#242427] rounded-sm p-6 sm:p-8 flex flex-col gap-6 box-border">
@@ -35,12 +47,41 @@ export default function Fretboard() {
             Fretboard
           </h2>
           <span className="text-xs font-medium text-[#7d7d85]">
-            Standard tuning · E A D G B E
+            {tuningLabel} · {tuningNotesText}
           </span>
         </div>
 
-        {/* Controls: Root, Scale, Frets (all h-10) */}
+        {/* Controls: Tuning, Root, Scale, Frets (all h-10) */}
         <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <select
+              value={presetId}
+              onChange={(e) => selectPreset(e.target.value)}
+              aria-label="Tuning preset"
+              className="h-10 pl-3 pr-8 appearance-none bg-[#0c0c0d] border border-[#242427] rounded-sm text-xs font-medium text-zinc-200 cursor-pointer outline-none focus-visible:outline focus-visible:outline-[#e5484d]"
+            >
+              {Object.entries(TUNING_PRESETS).map(([key, item]) => (
+                <option key={key} value={key}>
+                  {item.label}
+                </option>
+              ))}
+              <option value="custom">Custom</option>
+            </select>
+            <svg
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7d7d85]"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
           <div className="relative">
             <select
               value={root}
@@ -118,6 +159,31 @@ export default function Fretboard() {
         </div>
       </div>
 
+      {/* Custom Tuning Editor (6 strings, low E6 -> high E1) */}
+      {presetId === 'custom' && (
+        <div className="grid grid-cols-6 gap-2 bg-[#08080a] border border-[#242427] rounded-sm p-3">
+          {[...activeTuning].reverse().map(({ string, note, octave }) => (
+            <label key={string} className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-medium text-[#7d7d85]">
+                String {string}
+              </span>
+              <select
+                value={note}
+                onChange={(e) => updateCustomString(string, e.target.value, octave)}
+                aria-label={`String ${string} note`}
+                className="w-full h-8 px-1.5 bg-[#111113] border border-[#242427] rounded-sm text-xs font-medium text-zinc-100 text-center cursor-pointer outline-none focus:border-[#e5484d]"
+              >
+                {NOTES.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+
       {/* Horizontal Fretboard */}
       <div className="overflow-x-auto pb-2">
         <div className="min-w-195 bg-[#08080a] border border-[#242427] rounded-sm p-4 flex flex-col gap-1">
@@ -137,7 +203,7 @@ export default function Fretboard() {
 
           {/* Strings */}
           <div className="flex flex-col">
-            {STANDARD_TUNING.map(({ string, note: openNote }) => (
+            {activeTuning.map(({ string, note: openNote, octave: openOctave }) => (
               <div key={string} className="flex items-center h-9 relative">
                 {frets.map((fret) => {
                   const note = getNoteAt(openNote, fret)
@@ -166,7 +232,7 @@ export default function Fretboard() {
                       {active && (
                         <button
                           type="button"
-                          onClick={() => handlePlayNote(string, fret)}
+                          onClick={() => handlePlayNote(string, fret, openNote, openOctave)}
                           className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold tabular-nums border cursor-pointer select-none transition-transform duration-150 ${
                             isActive
                               ? 'scale-110 ring-2 ring-[#e5484d]/70'
