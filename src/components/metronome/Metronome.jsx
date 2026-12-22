@@ -36,6 +36,12 @@ export default function Metronome() {
     setSubdivision,
     setVolume,
     tapTempo,
+    currentBar,
+    isGapMuted,
+    speedTrainer,
+    updateSpeedTrainer,
+    gapClick,
+    updateGapClick,
   } = useMetronome()
 
   useSpaceShortcut(togglePlay)
@@ -46,6 +52,26 @@ export default function Metronome() {
   useEffect(() => {
     setBpmInput(String(bpm))
   }, [bpm])
+
+
+  useEffect(() => {
+  const handleKeyDown = (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setBpm(bpm + (e.shiftKey ? 5 : 1))
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setBpm(bpm - (e.shiftKey ? 5 : 1))
+    } else if (e.key.toLowerCase() === 't') {
+      tapTempo()
+    }
+  }
+  window.addEventListener('keydown', handleKeyDown)
+  return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [bpm, setBpm, tapTempo])
+
 
   const commitBpmInput = () => {
     const parsed = parseInt(bpmInput, 10)
@@ -69,6 +95,15 @@ export default function Metronome() {
           <span className="text-[11px] font-medium text-[#7d7d85]">
             {getTempoMarking(bpm)}
           </span>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400 tabular-nums">
+          <span>Bar {currentBar}</span>
+          {isRunning && isGapMuted && (
+            <span className="px-2 py-0.5 rounded-sm bg-[#2e1820] border border-[#e5484d] text-[#f06065]">
+              Gap
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -228,7 +263,109 @@ export default function Metronome() {
             className="studio-fader"
           />
         </div>
-      </div>        
+      </div>  
+
+      {/* Practice Tools: Speed Trainer & Gap Click */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-[#1c1c1f]">
+        {/* Speed Trainer */}
+        <div className="bg-[#08080a] border border-[#242427] rounded-sm p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold tracking-wide text-zinc-200">
+              Speed Trainer
+            </span>
+            <button
+              type="button"
+              onClick={() => updateSpeedTrainer({ enabled: !speedTrainer.enabled })}
+              className={`px-2.5 py-1 rounded-sm text-[11px] font-medium border transition-colors cursor-pointer ${
+                speedTrainer.enabled
+                  ? 'bg-[#2e1820] text-[#f06065] border-[#e5484d]'
+                  : 'bg-transparent text-[#7d7d85] border-[#242427] hover:text-zinc-200'
+              }`}
+            >
+              {speedTrainer.enabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-left">
+            <label className="flex flex-col gap-1 text-[10px] text-[#7d7d85]">
+              +BPM
+              <input
+                type="number"
+                min="1"
+                max="40"
+                value={speedTrainer.stepBpm}
+                onChange={(e) => updateSpeedTrainer({ stepBpm: Number(e.target.value) || 1 })}
+                className="h-8 px-2 rounded-sm bg-[#111113] border border-[#242427] text-xs text-zinc-100 tabular-nums outline-none focus:border-[#e5484d]"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] text-[#7d7d85]">
+              Every bars
+              <input
+                type="number"
+                min="1"
+                max="32"
+                value={speedTrainer.everyBars}
+                onChange={(e) => updateSpeedTrainer({ everyBars: Number(e.target.value) || 1 })}
+                className="h-8 px-2 rounded-sm bg-[#111113] border border-[#242427] text-xs text-zinc-100 tabular-nums outline-none focus:border-[#e5484d]"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] text-[#7d7d85]">
+              Target BPM
+              <input
+                type="number"
+                min="40"
+                max="240"
+                value={speedTrainer.targetBpm}
+                onChange={(e) => updateSpeedTrainer({ targetBpm: Number(e.target.value) || 160 })}
+                className="h-8 px-2 rounded-sm bg-[#111113] border border-[#242427] text-xs text-zinc-100 tabular-nums outline-none focus:border-[#e5484d]"
+              />
+            </label>
+          </div>
+        </div>
+
+        {/* Gap Click */}
+        <div className="bg-[#08080a] border border-[#242427] rounded-sm p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold tracking-wide text-zinc-200">
+              Gap Click
+            </span>
+            <button
+              type="button"
+              onClick={() => updateGapClick({ enabled: !gapClick.enabled })}
+              className={`px-2.5 py-1 rounded-sm text-[11px] font-medium border transition-colors cursor-pointer ${
+                gapClick.enabled
+                  ? 'bg-[#2e1820] text-[#f06065] border-[#e5484d]'
+                  : 'bg-transparent text-[#7d7d85] border-[#242427] hover:text-zinc-200'
+              }`}
+            >
+              {gapClick.enabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-left">
+            <label className="flex flex-col gap-1 text-[10px] text-[#7d7d85]">
+              Play bars
+              <input
+                type="number"
+                min="1"
+                max="32"
+                value={gapClick.playBars}
+                onChange={(e) => updateGapClick({ playBars: Number(e.target.value) || 1 })}
+                className="h-8 px-2 rounded-sm bg-[#111113] border border-[#242427] text-xs text-zinc-100 tabular-nums outline-none focus:border-[#e5484d]"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] text-[#7d7d85]">
+              Mute bars
+              <input
+                type="number"
+                min="0"
+                max="16"
+                value={gapClick.muteBars}
+                onChange={(e) => updateGapClick({ muteBars: Number(e.target.value) || 0 })}
+                className="h-8 px-2 rounded-sm bg-[#111113] border border-[#242427] text-xs text-zinc-100 tabular-nums outline-none focus:border-[#e5484d]"
+              />
+            </label>
+          </div>
+        </div>
+      </div>      
 
       {/* Primary CTA */}
       <button
