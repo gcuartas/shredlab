@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { TunerEngine } from '../audio/tunerEngine'
+import { useTuning } from './useTuning'
 
 const INITIAL_PITCH = {
   note: '--',
@@ -8,20 +9,26 @@ const INITIAL_PITCH = {
   cents: 0,
 }
 
-
-
 export function useTuner() {
-    const [isListening, setIsListening] = useState(false)
-    const [pitch, setPitch] = useState(INITIAL_PITCH)
-    const [error, setError] = useState(null)
+  const [isListening, setIsListening] = useState(false)
+  const [pitch, setPitch] = useState(INITIAL_PITCH)
+  const [error, setError] = useState(null)
 
-    const engineRef = useRef(null)
+  const {
+    presetId,
+    selectPreset,
+    customStrings,
+    updateCustomString,
+    activeTuning,
+  } = useTuning()
 
-    if (!engineRef.current) {
-        engineRef.current = new TunerEngine({
-        onPitch: (data) => setPitch(data),
-        })
-    }
+  const engineRef = useRef(null)
+
+  if (!engineRef.current) {
+    engineRef.current = new TunerEngine({
+      onPitch: (data) => setPitch(data),
+    })
+  }
 
   const toggleListen = async () => {
     if (isListening) {
@@ -42,7 +49,7 @@ export function useTuner() {
   }
 
   useEffect(() => {
-  return () => engineRef.current?.stop()
+    return () => engineRef.current?.stop()
   }, [])
 
   return {
@@ -50,6 +57,10 @@ export function useTuner() {
     ...pitch,
     error,
     toggleListen,
+    presetId,
+    selectPreset,
+    customStrings,
+    updateCustomString,
+    activeTuning,
   }
-
 }
