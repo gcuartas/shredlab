@@ -35,8 +35,8 @@ export function useFretboard() {
   const isInScale = (note) => scaleNotes.includes(note)
   const isRoot = (note) => note === root
 
-  const handlePlayNote = useCallback((stringNumber, fret) => {
-    playFretNote(stringNumber, fret)
+  const handlePlayNote = useCallback((stringNumber, fret, openNote, openOctave) => {
+    playFretNote(stringNumber, fret, openNote, openOctave)
     setActiveCell(`${stringNumber}-${fret}`)
 
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
