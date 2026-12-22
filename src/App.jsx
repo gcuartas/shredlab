@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Metronome from './components/metronome/Metronome'
 import Tuner from './components/tuner/Tuner'
 import Fretboard from './components/fretboard/Fretboard'
