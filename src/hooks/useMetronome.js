@@ -12,12 +12,27 @@ export function useMetronome() {
   const [beatsPerBar, setBeatsPerBarState] = useLocalStorage('shredlab:metronome:beatsPerBar', 4)
   const [volume, setVolumeState] = useLocalStorage('shredlab:metronome:volume', 0.7)
   const [subdivision, setSubdivisionState] = useLocalStorage('shredlab:metronome:subdivision', 1)
+  const [speedTrainer, setSpeedTrainerState] = useLocalStorage('shredlab:metronome:speedTrainer', {
+    enabled: false,
+    stepBpm: 5,
+    everyBars: 4,
+    targetBpm: 160,
+  })
+  const [gapClick, setGapClickState] = useLocalStorage('shredlab:metronome:gapClick', {
+    enabled: false,
+    playBars: 3,
+    muteBars: 1,
+  })
 
   // Guardamos el motor en un ref para no crear uno nuevo en cada render
   const engineRef = useRef(null)
 
   // Guardamos los tiempos de tap para calcular el BPM
   const tapTimesRef = useRef([])
+
+
+  const [currentBar, setCurrentBar] = useState(1)
+  const [isGapMuted, setIsGapMuted] = useState(false)
 
   // Creamos el motor una sola vez con los valores ya cargados de localStorage
   if (!engineRef.current) {
@@ -26,7 +41,19 @@ export function useMetronome() {
       beatsPerBar,
       subdivision,
       volume,
-      onBeat: (beatIndex) => setCurrentBeat(beatIndex),
+      speedTrainer,
+      gapClick,
+      onBeat: (beatIndex, muted) => {
+        setCurrentBeat(beatIndex)
+        setIsGapMuted(Boolean(muted))
+      },
+      onBarChange: (bar, muted) => {
+        setCurrentBar(bar)
+        setIsGapMuted(Boolean(muted))
+      },
+      onBpmChange: (nextBpm) => {
+        setBpmState(nextBpm)
+      },
     })
   }
 
@@ -43,6 +70,8 @@ export function useMetronome() {
       engineRef.current.stop()
       setIsRunning(false)
       setCurrentBeat(-1)
+      setCurrentBar(1)
+      setIsGapMuted(false)
     } else {
       engineRef.current.start()
       setIsRunning(true)
@@ -71,6 +100,22 @@ export function useMetronome() {
     setSubdivisionState(sub)
     engineRef.current.setSubdivision(sub)
   }
+
+  const updateSpeedTrainer = (patch) => {
+  setSpeedTrainerState((prev) => {
+    const next = { ...prev, ...patch }
+    engineRef.current?.setSpeedTrainer(next)
+    return next
+  })
+}
+
+const updateGapClick = (patch) => {
+  setGapClickState((prev) => {
+    const next = { ...prev, ...patch }
+    engineRef.current?.setGapClick(next)
+    return next
+  })
+}
 
   // Función para calcular el BPM a partir de taps
   const tapTempo = () => {
@@ -120,5 +165,11 @@ export function useMetronome() {
     setVolume,
     tapTempo,
     setSubdivision,
+    currentBar,
+    isGapMuted,
+    speedTrainer,
+    updateSpeedTrainer,
+    gapClick,
+    updateGapClick,
   }
 }
