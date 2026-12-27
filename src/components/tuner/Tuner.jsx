@@ -118,7 +118,7 @@ export default function Tuner() {
       {/* Target Strings Indicator (low 6 -> high 1) */}
       <div className="grid grid-cols-6 gap-2">
         {displayStrings.map(({ string, note: targetNote, octave: targetOctave }) => {
-          const isMatched = hasSignal && note === targetNote
+          const isMatched = hasSignal && note === targetNote && String(octave) === String(targetOctave)
           const isStringInTune = isMatched && isInTune
 
           return (
