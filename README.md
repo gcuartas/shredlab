@@ -4,7 +4,7 @@ A fast, zero-ad, zero-login browser-based guitar practice toolkit built with **R
 
 **Live Demo:** [https://shredlab.vercel.app](https://shredlab.vercel.app)
 
-## Features (v1.5.0)
+## Features (v1.6.0)
 
 - **Metronome**
   - Drift-free Web Audio API lookahead scheduler (`25ms` interval / `0.1s` lookahead window)
@@ -25,6 +25,7 @@ A fast, zero-ad, zero-login browser-based guitar practice toolkit built with **R
   - **Target String Indicators:** displays all 6 target strings for the active tuning with live match and in-tune (`±5 cents`) highlights
   - Center-zero bar meter with a visible `±5 cents` in-tune threshold band, dynamic fill progression, and `← Tune up` / `Tune down →` hints
   - Clean idle state, fixed-height layout, `Space` key toggle, and automatic microphone cleanup on unmount/tab switch
+  - **Target String Indicators:** displays all 6 target strings for the active tuning with live note+octave matching and in-tune (±5 cents) highlights
 - **Interactive Fretboard**
   - Responsive horizontal neck (`Open` through `12`, `15`, or `24` frets)
   - **10 Tuning Presets + Custom Mode:** dynamically updates both fretboard notes and Web Audio playback frequencies via MIDI math (`A4 = 440 Hz`)
@@ -33,10 +34,18 @@ A fast, zero-ad, zero-login browser-based guitar practice toolkit built with **R
   - Synthesized Web Audio note playback on click/tap with timeout cleanup
   - Automatic suggested chord progressions based on the selected root note and scale
   - Progressive string thicknesses, nut indicator, and classic fret inlay markers
+  - Enhanced Web Audio note playback (sawtooth + triangle harmonic synthesis with bass gain compensation below 220 Hz)
 - **Persistence & UX**
   - Automatic `localStorage` persistence for active tab, metronome preferences (`bpm`, `beatsPerBar`, `volume`, `subdivision`, `speedTrainer`, `gapClick`), fretboard preferences (`root`, `scale`, `fretCount`), and shared tuning (`presetId`, `customStrings`)
   - Keyboard-accessible navigation (`aria-label`, `aria-current="page"`, `focus-visible` states)
   - Responsive dark-mode UI for desktop and mobile viewports
+
+- **Improv**
+  - Synchronized `Root` and `Scale` selectors using a shared reusable `Select` component
+  - Live scale-tone strip highlighting the active root and currently playing note
+  - **Suggested Diatonic Progressions:** translates classic major/minor progressions (`I–V–vi–IV`, `i–bVII–bVI–bVII`, `ii–V–I`, etc.) to the selected key
+  - **SVG Chord Diagrams:** clean fretboard voicings with muted (`×`), open (`○`), and movable fret indicators; click any chord to strum it via Web Audio
+  - **Play Scale Preview:** plays the selected scale ascending and descending with visual note tracking
 
 ## Architecture
 
@@ -73,9 +82,9 @@ Available scripts:
 
 ## Roadmap
 
-- **`v1.4.0`:** Metronome Pro — Speed Trainer and/or Gap Click
-- **`v1.5.0`:** Expanded scales & modes, Notes/Intervals toggle, alternate tunings (`Drop D`, `Eb Standard`)
-- **`v1.6.0`:** `IMPROV` tab — diatonic progressions, SVG chord diagrams, soloing boxes, "Play scale" preview
+## Roadmap
+
+- **`v1.7.0`:** Component refactor (`Metronome.jsx`, `Fretboard.jsx`) & unit tests (Vitest) for `musicTheory.js` and `tunerEngine.js`
 - **`v2.0.0`:** Saveable practice presets/routines & shareable URL presets
 
 ## Git Workflow

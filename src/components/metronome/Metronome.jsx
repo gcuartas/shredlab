@@ -46,42 +46,33 @@ export default function Metronome() {
 
   useSpaceShortcut(togglePlay)
 
-  const [bpmInput, setBpmInput] = useState(String(bpm))
-
-  // Si el BPM cambia por el slider, Tap Tempo o botones +/-, actualizamos el input
-  useEffect(() => {
-    setBpmInput(String(bpm))
-  }, [bpm])
-
+  const [draftBpm, setDraftBpm] = useState(null)
+  const displayBpm = draftBpm !== null ? draftBpm : String(bpm)
 
   useEffect(() => {
-  const handleKeyDown = (e) => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+    const handleKeyDown = (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
 
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setBpm(bpm + (e.shiftKey ? 5 : 1))
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setBpm(bpm - (e.shiftKey ? 5 : 1))
-    } else if (e.key.toLowerCase() === 't') {
-      tapTempo()
+      if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setBpm(bpm + (e.shiftKey ? 5 : 1))
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setBpm(bpm - (e.shiftKey ? 5 : 1))
+      } else if (e.key.toLowerCase() === 't') {
+        tapTempo()
+      }
     }
-  }
-  window.addEventListener('keydown', handleKeyDown)
-  return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [bpm, setBpm, tapTempo])
 
-
   const commitBpmInput = () => {
-    const parsed = parseInt(bpmInput, 10)
-    if (Number.isNaN(parsed)) {
-      setBpmInput(String(bpm)) // Si dejó el campo vacío o inválido, restauramos el actual
-      return
-    }
+    const parsed = parseInt(displayBpm, 10)
+    setDraftBpm(null)
+    if (Number.isNaN(parsed)) return
     const clamped = Math.min(240, Math.max(40, parsed))
     setBpm(clamped)
-    setBpmInput(String(clamped))
   }
 
  return (
@@ -151,10 +142,10 @@ export default function Metronome() {
             <input
               type="text"
               inputMode="numeric"
-              value={bpmInput}
+              value={displayBpm}
               onChange={(e) => {
                 const onlyNums = e.target.value.replace(/\D/g, '').slice(0, 3)
-                setBpmInput(onlyNums)
+                setDraftBpm(onlyNums)
               }}
               onBlur={commitBpmInput}
               onKeyDown={(e) => {

@@ -1,17 +1,22 @@
-import Metronome from './components/metronome/Metronome'
-import Tuner from './components/tuner/Tuner'
-import Fretboard from './components/fretboard/Fretboard'
-import pkg from '../package.json'
-import { useLocalStorage } from './hooks/useLocalStorage'
+import Metronome from "./components/metronome/Metronome";
+import Tuner from "./components/tuner/Tuner";
+import Fretboard from "./components/fretboard/Fretboard";
+import pkg from "../package.json";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+import Improv from "./components/improv/Improv";
 
 const TABS = [
-  { id: 'metronome', label: 'Metronome' },
-  { id: 'tuner', label: 'Tuner' },
-  { id: 'fretboard', label: 'Fretboard' },
-]
+  { id: "metronome", label: "Metronome" },
+  { id: "tuner", label: "Tuner" },
+  { id: "fretboard", label: "Fretboard" },
+  { id: "improv", label: "Improv" },
+];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useLocalStorage('shredlab:activeTab', 'metronome')
+  const [activeTab, setActiveTab] = useLocalStorage(
+    "shredlab:activeTab",
+    "metronome",
+  );
 
   return (
     <div className="min-h-screen bg-[#090607] text-zinc-100 flex flex-col w-full max-w-280 mx-auto px-3 sm:px-6 box-border">
@@ -34,23 +39,23 @@ export default function App() {
             className="flex w-full sm:w-auto gap-1 bg-[#080506] p-1 rounded-sm border border-[#2e1820]"
           >
             {TABS.map((tab) => {
-              const isActive = activeTab === tab.id
+              const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? "page" : undefined}
                   aria-label={`Open ${tab.label}`}
                   className={`flex-1 sm:flex-none px-2 sm:px-4 py-1.5 rounded-sm text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5484d] ${
                     isActive
-                      ? 'bg-[#1f1f23] border border-[#e5484d] text-white'
-                      : 'bg-transparent border border-transparent text-[#7d7d85] hover:text-zinc-300'
+                      ? "bg-[#1f1f23] border border-[#e5484d] text-white"
+                      : "bg-transparent border border-transparent text-[#7d7d85] hover:text-zinc-300"
                   }`}
                 >
                   {tab.label}
                 </button>
-              )
+              );
             })}
           </nav>
         </div>
@@ -58,21 +63,27 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-280 w-full mx-auto px-0 sm:px-4 py-6 sm:py-10">
-        {activeTab === 'metronome' && (
+        {activeTab === "metronome" && (
           <section className="text-center">
             <Metronome />
           </section>
         )}
 
-        {activeTab === 'tuner' && (
+        {activeTab === "tuner" && (
           <section className="text-center">
             <Tuner />
           </section>
         )}
 
-        {activeTab === 'fretboard' && (
+        {activeTab === "fretboard" && (
           <section className="text-center">
             <Fretboard />
+          </section>
+        )}
+
+        {activeTab === "improv" && (
+          <section className="text-center">
+            <Improv />
           </section>
         )}
       </main>
@@ -82,5 +93,5 @@ export default function App() {
         {pkg.name} v{pkg.version} · Client-side Web Audio API
       </footer>
     </div>
-  )
+  );
 }

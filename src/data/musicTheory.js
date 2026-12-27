@@ -298,3 +298,77 @@ export function getSuggestedChords(root, scaleKey) {
     return `${note}${suffix}`
   })
 }
+
+// Progresiones clásicas agrupadas por cualidad de la escala
+export const PROGRESSIONS = {
+  major: [
+    { name: 'Pop / Classic', numerals: ['I', 'V', 'vi', 'IV'], degrees: [{ offset: 0, suffix: '' }, { offset: 7, suffix: '' }, { offset: 9, suffix: 'm' }, { offset: 5, suffix: '' }] },
+    { name: '50s Progression', numerals: ['I', 'vi', 'IV', 'V'], degrees: [{ offset: 0, suffix: '' }, { offset: 9, suffix: 'm' }, { offset: 5, suffix: '' }, { offset: 7, suffix: '' }] },
+    { name: 'Bluesy Rock', numerals: ['I', 'IV', 'V', 'IV'], degrees: [{ offset: 0, suffix: '' }, { offset: 5, suffix: '' }, { offset: 7, suffix: '' }, { offset: 5, suffix: '' }] },
+    { name: 'Jazz Turnaround', numerals: ['ii', 'V', 'I'], degrees: [{ offset: 2, suffix: 'm' }, { offset: 7, suffix: '' }, { offset: 0, suffix: '' }] },
+  ],
+  minor: [
+    { name: 'Minor Pop / Rock', numerals: ['i', 'bVII', 'bVI', 'bVII'], degrees: [{ offset: 0, suffix: 'm' }, { offset: 10, suffix: '' }, { offset: 8, suffix: '' }, { offset: 10, suffix: '' }] },
+    { name: 'Classic Minor', numerals: ['i', 'iv', 'v'], degrees: [{ offset: 0, suffix: 'm' }, { offset: 5, suffix: 'm' }, { offset: 7, suffix: 'm' }] },
+    { name: 'Andalusian', numerals: ['i', 'bVII', 'bVI', 'V'], degrees: [{ offset: 0, suffix: 'm' }, { offset: 10, suffix: '' }, { offset: 8, suffix: '' }, { offset: 7, suffix: '' }] },
+    { name: '12-Bar Feel', numerals: ['i', 'i', 'iv', 'i', 'v', 'iv'], degrees: [{ offset: 0, suffix: 'm' }, { offset: 0, suffix: 'm' }, { offset: 5, suffix: 'm' }, { offset: 0, suffix: 'm' }, { offset: 7, suffix: 'm' }, { offset: 5, suffix: 'm' }] },
+  ],
+}
+
+// Trastes de cuerda 6 (grave) -> cuerda 1 (aguda). -1 = X, 0 = open
+export const CHORD_SHAPES = {
+  // Major
+  'C':  [-1, 3, 2, 0, 1, 0],
+  'C#': [-1, 4, 6, 6, 6, 4],
+  'D':  [-1, -1, 0, 2, 3, 2],
+  'D#': [-1, 6, 8, 8, 8, 6],
+  'E':  [0, 2, 2, 1, 0, 0],
+  'F':  [1, 3, 3, 2, 1, 1],
+  'F#': [2, 4, 4, 3, 2, 2],
+  'G':  [3, 2, 0, 0, 0, 3],
+  'G#': [4, 6, 6, 5, 4, 4],
+  'A':  [-1, 0, 2, 2, 2, 0],
+  'A#': [-1, 1, 3, 3, 3, 1],
+  'B':  [-1, 2, 4, 4, 4, 2],
+
+  // Minor
+  'Cm':  [-1, 3, 5, 5, 4, 3],
+  'C#m': [-1, 4, 6, 6, 5, 4],
+  'Dm':  [-1, -1, 0, 2, 3, 1],
+  'D#m': [-1, 6, 8, 8, 7, 6],
+  'Em':  [0, 2, 2, 0, 0, 0],
+  'Fm':  [1, 3, 3, 1, 1, 1],
+  'F#m': [2, 4, 4, 2, 2, 2],
+  'Gm':  [3, 5, 5, 3, 3, 3],
+  'G#m': [4, 6, 6, 4, 4, 4],
+  'Am':  [-1, 0, 2, 2, 1, 0],
+  'A#m': [-1, 1, 3, 3, 2, 1],
+  'Bm':  [-1, 2, 4, 4, 3, 2],
+
+  // Dominant 7 (for Minor Blues)
+  'C7':  [-1, 3, 2, 3, 1, 0],
+  'C#7': [-1, 4, 6, 4, 6, 4],
+  'D7':  [-1, -1, 0, 2, 1, 2],
+  'D#7': [-1, 6, 8, 6, 8, 6],
+  'E7':  [0, 2, 0, 1, 0, 0],
+  'F7':  [1, 3, 1, 2, 1, 1],
+  'F#7': [2, 4, 2, 3, 2, 2],
+  'G7':  [3, 2, 0, 0, 0, 1],
+  'G#7': [4, 6, 4, 5, 4, 4],
+  'A7':  [-1, 0, 2, 0, 2, 0],
+  'A#7': [-1, 1, 3, 1, 3, 1],
+  'B7':  [-1, 2, 1, 2, 0, 2],
+}
+
+export function getProgressionsForScale(root, scaleKey) {
+  const rootIndex = NOTES.indexOf(root)
+  if (rootIndex === -1) return []
+
+  const majorScales = ['major', 'majorPentatonic', 'lydian', 'mixolydian']
+  const family = majorScales.includes(scaleKey) ? 'major' : 'minor'
+
+  return PROGRESSIONS[family].map((prog) => ({
+    ...prog,
+    chords: prog.degrees.map(({ offset, suffix }) => `${NOTES[(rootIndex + offset) % 12]}${suffix}`),
+  }))
+}
