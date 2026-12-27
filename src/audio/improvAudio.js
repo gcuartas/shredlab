@@ -8,7 +8,7 @@ export function stopImprovPlayback() {
   activeTimeouts = []
 }
 
-// Rasguea un acorde (de cuerda 6 -> cuerda 1) con un ligero retraso de 28ms por cuerda
+// Rasguea un acorde (de cuerda 6 -> cuerda 1) con un ligero retraso de 150ms por cuerda
 export function playChordStrum(chordName, activeTuning) {
   const frets = CHORD_SHAPES[chordName]
   if (!frets || !activeTuning) return
@@ -22,7 +22,7 @@ export function playChordStrum(chordName, activeTuning) {
 
     const id = setTimeout(() => {
       playFretNote(string, fret, note, octave)
-    }, idx * 28)
+    }, idx * 150)
     activeTimeouts.push(id)
   })
 }
