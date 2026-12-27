@@ -27,28 +27,48 @@ export function playFretNote(stringNumber, fret, openNote, openOctave) {
   if (ctx.state === 'suspended') {
     ctx.resume()
   }
+
   const frequency = baseFreq * Math.pow(2, fret / 12)
   const now = ctx.currentTime
 
-  const osc = ctx.createOscillator()
+  // Compensación de volumen para notas graves (debajo de ~220 Hz)
+  const bassBoost = frequency < 220 ? Math.min(1.5, 220 / frequency) : 1
+  const peakGain = Math.min(0.45, 0.24 * bassBoost)
+
+  // sawtooth (armónicos audibles en bocinas pequeñas) + triangle (cuerpo)
+  const oscMain = ctx.createOscillator()
+  const oscBody = ctx.createOscillator()
+  const bodyGain = ctx.createGain()
   const filter = ctx.createBiquadFilter()
   const gain = ctx.createGain()
 
-  osc.type = 'triangle'
-  osc.frequency.setValueAtTime(frequency, now)
+  oscMain.type = 'sawtooth'
+  oscMain.frequency.setValueAtTime(frequency, now)
 
+  oscBody.type = 'triangle'
+  oscBody.frequency.setValueAtTime(frequency, now)
+  bodyGain.gain.setValueAtTime(0.5, now)
+
+  // Piso mínimo en el filtro para no ahogar armónicos en cuerdas graves
+  const attackCutoff = Math.max(1400, frequency * 6)
+  const decayCutoff = Math.max(420, frequency * 2.2)
   filter.type = 'lowpass'
-  filter.frequency.setValueAtTime(frequency * 4, now)
-  filter.frequency.exponentialRampToValueAtTime(frequency * 1.2, now + 0.6)
+  filter.Q.value = 1.2
+  filter.frequency.setValueAtTime(attackCutoff, now)
+  filter.frequency.exponentialRampToValueAtTime(decayCutoff, now + 0.55)
 
   gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.linearRampToValueAtTime(0.28, now + 0.012)
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85)
+  gain.gain.linearRampToValueAtTime(peakGain, now + 0.01)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95)
 
-  osc.connect(filter)
+  oscMain.connect(filter)
+  oscBody.connect(bodyGain)
+  bodyGain.connect(filter)
   filter.connect(gain)
   gain.connect(ctx.destination)
 
-  osc.start(now)
-  osc.stop(now + 0.9)
+  oscMain.start(now)
+  oscBody.start(now)
+  oscMain.stop(now + 1.0)
+  oscBody.stop(now + 1.0)
 }
